@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TurfPro — Courses Hippiques France</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f8f9fc;
+      --bg2: #ffffff;
+      --bg3: #f1f3f8;
+      --text: #0f1117;
+      --text2: #6b7280;
+      --text3: #9ca3af;
+      --border: rgba(0,0,0,0.1);
+      --blue: #185FA5;
+      --blue-light: #E6F1FB;
+      --blue-dark: #0C447C;
+      --green: #3B6D11;
+      --green-light: #EAF3DE;
+      --amber: #854F0B;
+      --amber-light: #FAEEDA;
+      --red: #A32D2D;
+      --red-light: #FCEBEB;
+      --gray-light: #F1EFE8;
+      --gray: #5F5E5A;
+      --radius: 8px;
+      --radius-lg: 12px;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* NAV */
+    .nav { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; height: 58px; position: sticky; top: 0; z-index: 100; }
+    .logo { font-size: 22px; font-weight: 700; color: var(--blue); letter-spacing: -0.5px; }
+    .logo span { color: var(--text); }
+    .nav-links { display: flex; gap: 2px; flex-wrap: wrap; }
+    .nav-btn { background: none; border: none; padding: 7px 13px; border-radius: var(--radius); font-size: 13px; cursor: pointer; color: var(--text2); transition: all 0.15s; font-family: inherit; }
+    .nav-btn:hover { background: var(--bg3); color: var(--text); }
+    .nav-btn.active { background: var(--blue-light); color: var(--blue); font-weight: 600; }
+
+    /* HERO */
+    .hero { background: linear-gradient(135deg, #185FA5 0%, #0C447C 100%); padding: 2.5rem 1.5rem; color: white; }
+    .hero h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+    .hero p { font-size: 15px; opacity: 0.85; margin-bottom: 16px; }
+    .hero-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge { font-size: 12px; padding: 4px 12px; border-radius: 20px; font-weight: 600; }
+    .badge-white { background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); }
+
+    /* MAIN */
+    .main { padding: 1.5rem; max-width: 1200px; margin: 0 auto; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* STATS GRID */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+    .stat-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem; }
+    .stat-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; font-weight: 500; }
+    .stat-value { font-size: 26px; font-weight: 700; color: var(--text); }
+    .stat-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+    .stat-blue .stat-value { color: var(--blue); }
+    .stat-green .stat-value { color: var(--green); }
+
+    /* CARD */
+    .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1.25rem; }
+    .card-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex-shrink: 0; }
+
+    /* TABLE */
+    .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .table th { text-align: left; padding: 9px 12px; font-size: 11px; font-weight: 600; color: var(--text2); border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.5px; background: var(--bg3); }
+    .table td { padding: 11px 12px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+    .table tr:last-child td { border-bottom: none; }
+    .table tr:hover td { background: var(--bg3); }
+
+    /* RANKS */
+    .rank { width: 26px; height: 26px; border-radius: 50%; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .rank-1 { background: #FAEEDA; color: #854F0B; }
+    .rank-2 { background: var(--gray-light); color: var(--gray); }
+    .rank-3 { background: #FAECE7; color: #993C1D; }
+    .rank-n { background: var(--bg3); color: var(--text2); }
+
+    /* FORM PILLS */
+    .form-pill { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; font-size: 10px; font-weight: 700; align-items: center; justify-content: center; margin: 1px; }
+    .fw { background: var(--green-light); color: var(--green); }
+    .fp { background: var(--amber-light); color: var(--amber); }
+    .fl { background: var(--red-light); color: var(--red); }
+
+    /* BADGES */
+    .tag { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; display: inline-block; }
+    .tag-blue { background: var(--blue-light); color: var(--blue); }
+    .tag-green { background: var(--green-light); color: var(--green); }
+    .tag-amber { background: var(--amber-light); color: var(--amber); }
+    .tag-red { background: var(--red-light); color: var(--red); }
+    .tag-gray { background: var(--gray-light); color: var(--gray); }
+
+    /* TWO COL */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; }
+
+    /* HIPPO CARD */
+    .hippo-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem; }
+    .hippo-name { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+    .hippo-loc { font-size: 12px; color: var(--text2); margin-bottom: 12px; }
+    .hippo-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .hippo-stat { text-align: center; padding: 8px 4px; background: var(--bg3); border-radius: var(--radius); }
+    .hippo-stat-val { font-size: 16px; font-weight: 700; color: var(--blue); }
+    .hippo-stat-lbl { font-size: 10px; color: var(--text2); margin-top: 2px; }
+
+    /* PRONOSTIC */
+    .prono-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 10px; display: flex; align-items: center; gap: 1rem; }
+    .prono-info { flex: 1; }
+    .prono-name { font-size: 15px; font-weight: 600; color: var(--text); }
+    .prono-detail { font-size: 12px; color: var(--text2); margin-top: 3px; }
+    .prono-score { text-align: center; min-width: 70px; }
+    .prono-score-val { font-size: 28px; font-weight: 700; color: var(--blue); line-height: 1; }
+    .prono-score-lbl { font-size: 10px; color: var(--text2); margin-top: 2px; }
+    .score-bar { height: 4px; background: var(--bg3); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+    .score-bar-fill { height: 100%; background: var(--blue); border-radius: 2px; transition: width 0.5s; }
+
+    /* COMMENTAIRES */
+    .comment-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 12px; }
+    .comment-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--blue-light); color: var(--blue); font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .comment-author { font-size: 14px; font-weight: 600; color: var(--text); }
+    .comment-date { font-size: 11px; color: var(--text2); margin-top: 2px; }
+    .comment-text { font-size: 13px; color: var(--text2); line-height: 1.7; }
+    .stars { color: #EF9F27; font-size: 13px; }
+
+    /* AI CHAT */
+    .ai-chat { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+    .ai-header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; background: var(--bg3); }
+    .ai-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--blue); color: white; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .ai-name { font-size: 14px; font-weight: 600; color: var(--text); }
+    .ai-status { font-size: 11px; color: var(--green); font-weight: 500; }
+    .ai-messages { padding: 1.25rem; min-height: 300px; max-height: 380px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: var(--bg); }
+    .msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; font-size: 13px; line-height: 1.6; }
+    .msg-bot { background: var(--bg2); color: var(--text); align-self: flex-start; border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .msg-user { background: var(--blue); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .msg-typing { display: flex; gap: 5px; align-items: center; padding: 12px 16px; background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; border-bottom-left-radius: 4px; align-self: flex-start; }
+    .dot-a { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); animation: bounce 1.2s infinite; }
+    .dot-a:nth-child(2) { animation-delay: 0.2s; }
+    .dot-a:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)} }
+    .ai-footer { border-top: 1px solid var(--border); }
+    .quick-btns { display: flex; gap: 6px; padding: 10px 1.25rem; flex-wrap: wrap; background: var(--bg3); border-bottom: 1px solid var(--border); }
+    .quick-btn { padding: 5px 12px; border: 1px solid var(--border); border-radius: 20px; font-size: 11px; cursor: pointer; background: var(--bg2); color: var(--text2); transition: all 0.15s; font-family: inherit; }
+    .quick-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+    .ai-input-row { display: flex; gap: 8px; padding: 1rem 1.25rem; }
+    .ai-input { flex: 1; padding: 10px 14px; border: 1px solid var(--border); border-radius: 24px; font-size: 13px; background: var(--bg3); color: var(--text); outline: none; font-family: inherit; transition: border-color 0.15s; }
+    .ai-input:focus { border-color: var(--blue); background: var(--bg2); }
+    .ai-send { padding: 10px 20px; background: var(--blue); color: white; border: none; border-radius: 24px; font-size: 13px; cursor: pointer; font-weight: 600; font-family: inherit; transition: background 0.15s; }
+    .ai-send:hover { background: var(--blue-dark); }
+
+    /* SECTION TABS */
+    .stabs { display: flex; gap: 4px; margin-bottom: 1.25rem; }
+    .stab { padding: 7px 16px; border-radius: var(--radius); font-size: 13px; cursor: pointer; border: 1px solid var(--border); background: var(--bg2); color: var(--text2); transition: all 0.15s; font-family: inherit; }
+    .stab:hover { background: var(--bg3); }
+    .stab.active { background: var(--blue); color: white; border-color: var(--blue); font-weight: 600; }
+
+    /* SECTION HEADER */
+    .section-header { margin-bottom: 1.25rem; }
+    .section-header h2 { font-size: 22px; font-weight: 700; color: var(--text); }
+    .section-header p { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+    /* FOOTER */
+    footer { text-align: center; padding: 2rem; font-size: 12px; color: var(--text3); border-top: 1px solid var(--border); margin-top: 2rem; background: var(--bg2); }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .two-col, .three-col { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="logo">Turf<span>Pro</span></div>
+  <div class="nav-links">
+    <button class="nav-btn active" onclick="showSection('dashboard', this)">🏠 Accueil</button>
+    <button class="nav-btn" onclick="showSection('resultats', this)">🏆 Résultats</button>
+    <button class="nav-btn" onclick="showSection('chevaux', this)">🐎 Chevaux</button>
+    <button class="nav-btn" onclick="showSection('jockeys', this)">👤 Jockeys</button>
+    <button class="nav-btn" onclick="showSection('hippodromes', this)">🏟️ Hippodromes</button>
+    <button class="nav-btn" onclick="showSection('pronostics', this)">🤖 Pronostics IA</button>
+    <button class="nav-btn" onclick="showSection('commentaires', this)">💬 Experts</button>
+    <button class="nav-btn" onclick="showSection('assistant', this)">✨ Assistant IA</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <h1>🐎 TurfPro — Courses Hippiques</h1>
+  <p>Statistiques, résultats et pronostics IA pour toutes les courses PMU en France</p>
+  <div class="hero-badges">
+    <span class="badge badge-white">📊 PMU France</span>
+    <span class="badge badge-white">⚡ Données en temps réel</span>
+    <span class="badge badge-white">🤖 Pronostics IA</span>
+    <span class="badge badge-white">🆓 100% Gratuit</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ═══════════════ DASHBOARD ═══════════════ -->
+  <div id="dashboard" class="section active">
+    <div class="section-header">
+      <h2>Tableau de bord</h2>
+      <p>Vue d'ensemble des courses du jour — 29 mars 2026</p>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card stat-blue">
+        <div class="stat-label">Courses aujourd'hui</div>
+        <div class="stat-value">14</div>
+        <div class="stat-sub">7 hippodromes actifs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Chevaux en piste</div>
+        <div class="stat-value">168</div>
+        <div class="stat-sub">+12 vs hier</div>
+      </div>
+      <div class="stat-card stat-green">
+        <div class="stat-label">Précision pronostics IA</div>
+        <div class="stat-value">74%</div>
+        <div class="stat-sub">30 derniers jours</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Jockeys actifs</div>
+        <div class="stat-value">52</div>
+        <div class="stat-sub">Saison 2026</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Prochaines courses du jour</div>
+      <table class="table">
+        <thead><tr><th>Heure</th><th>Hippodrome</th><th>Course</th><th>Type</th><th>Favori IA</th><th>Cote</th><th>Score IA</th></tr></thead>
+        <tbody>
+          <tr><td>13h45</td><td>Longchamp</td><td>Prix de la Seine</td><td><span class="tag tag-blue">Plat</span></td><td style="font-weight:600">Étoile Dorée</td><td>2.8</td><td><span style="color:var(--green);font-weight:700">92/100</span></td></tr>
+          <tr><td>14h30</td><td>Vincennes</td><td>Grand Prix PMU</td><td><span class="tag tag-amber">Trot</span></td><td style="font-weight:600">Flash Royal</td><td>3.5</td><td><span style="color:var(--green);font-weight:700">85/100</span></td></tr>
+          <tr><td>15h15</td><td>Auteuil</td><td>Prix d'Automne</td><td><span class="tag tag-green">Obstacles</span></td><td style="font-weight:600">Mistral Noir</td><td>4.1</td><td><span style="color:var(--blue);font-weight:700">71/100</span></td></tr>
+          <tr><td>16h00</td><td>Chantilly</td><td>Prix des Lilas</td><td><span class="tag tag-blue">Plat</span></td><td style="font-weight:600">Belle de Nuit</td><td>2.2</td><td><span style="color:var(--green);font-weight:700">88/100</span></td></tr>
+          <tr><td>16h45</td><td>Deauville</td><td>Prix Normandie</td><td><span class="tag tag-blue">Plat</span></td><td style="font-weight:600">Roi Soleil</td><td>5.0</td><td><span style="color:var(--amber);font-weight:700">63/100</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Top chevaux du mois</div>
+        <table class="table">
+          <thead><tr><th>#</th><th>Cheval</th><th>Victoires</th><th>Forme récente</th></tr></thead>
+          <tbody>
+            <tr><td><span class="rank rank-1">1</span></td><td style="font-weight:600">Étoile Dorée</td><td>8</td><td><span class="form-pill fw">G</span><span class="form-pill fw">G</span><span class="form-pill fp">P</span><span class="form-pill fw">G</span><span class="form-pill fw">G</span></td></tr>
+            <tr><td><span class="rank rank-2">2</span></td><td style="font-weight:600">Flash Royal</td><td>6</td><td><span class="form-pill fw">G</span><span class="form-pill fl">N</span><span class="form-pill fw">G</span><span class="form-pill fw">G</span><span class="form-pill fp">P</span></td></tr>
+            <tr><td><span class="rank rank-3">3</span></td><td style="font-weight:600">Belle de Nuit</td><td>5</td><td><span class="form-pill fp">P</span><span class="form-pill fw">G</span><span class="form-pill fw">G</span><span class="form-pill fw">G</span><span class="form-pill fl">N</span></td></tr>
+            <tr><td><span class="rank rank-n">4</span></td><td style="font-weight:600">Mistral Noir</td><td>4</td><td><span class="form-pill fw">G</span><span class="form-pill fw">G</span><span class="form-pill fl">N</span><span class="form-pill fp">P</span><span class="form-pill fw">G</span></td></tr>
+          </tbody>
+        </table>
+        <div style="margin-top:10px;font-size:11px;color:var(--text2);display:flex;gap:10px">
+          <span><span class="form-pill fw" style="display:inline-flex">G</span> Gagné</span>
+          <span><span class="form-pill fp" style="display:inline-flex">P</span> Placé</span>
+          <span><span class="form-pill fl" style="display:inline-flex">N</span> Non placé</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot"></span>Top jockeys de la saison</div>
+        <table class="table">
+          <thead><tr><th>#</th><th>Jockey</th><th>Victoires</th><th>% réussite</th></tr></thead>
+          <tbody>
+            <tr><td><span class="rank rank-1">1</span></td><td style="font-weight:600">C. Soumillon</td><td>142</td><td><span style="color:var(--green);font-weight:700">34%</span></td></tr>
+            <tr><td><span class="rank rank-2">2</span></td><td style="font-weight:600">O. Peslier</td><td>118</td><td><span style="color:var(--green);font-weight:700">29%</span></td></tr>
+            <tr><td><span class="rank rank-3">3</span></td><td style="font-weight:600">M. Guyon</td><td>97</td><td><span style="color:var(--blue);font-weight:700">25%</span></td></tr>
+            <tr><td><span class="rank rank-n">4</span></td><td style="font-weight:600">T. Piccone</td><td>84</td><td><span style="color:var(--blue);font-weight:700">21%</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ RÉSULTATS ═══════════════ -->
+  <div id="resultats" class="section">
+    <div class="section-header">
+      <h2>Résultats des courses</h2>
+      <p>Arrivées officielles et performances</p>
+    </div>
+    <div class="stabs">
+      <button class="stab active">Aujourd'hui</button>
+      <button class="stab">Cette semaine</button>
+      <button class="stab">Ce mois</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Résultats du 29 mars 2026</div>
+      <table class="table">
+        <thead><tr><th>Heure</th><th>Hippodrome</th><th>Course</th><th>Type</th><th>🥇 1er</th><th>🥈 2ème</th><th>🥉 3ème</th><th>Cote gagnant</th></tr></thead>
+        <tbody>
+          <tr><td>10h30</td><td>Longchamp</td><td>Prix du Matin</td><td><span class="tag tag-blue">Plat</span></td><td style="font-weight:600">Lumière Bleue</td><td>Vif Argent</td><td>Cap Vert</td><td>3.2</td></tr>
+          <tr><td>11h15</td><td>Vincennes</td><td>Prix Matinal</td><td><span class="tag tag-amber">Trot</span></td><td style="font-weight:600">Tornado Express</td><td>Star du Nord</td><td>Démon Rouge</td><td>5.8</td></tr>
+          <tr><td>12h00</td><td>Auteuil</td><td>Prix de Midi</td><td><span class="tag tag-green">Obstacles</span></td><td style="font-weight:600">Flèche d'Or</td><td>Océane</td><td>Tempête</td><td>2.1</td></tr>
+          <tr><td>12h45</td><td>Chantilly</td><td>Prix du Déjeuner</td><td><span class="tag tag-blue">Plat</span></td><td style="font-weight:600">Roi du Vent</td><td>Belle Époque</td><td>Ninja</td><td>4.5</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CHEVAUX ═══════════════ -->
+  <div id="chevaux" class="section">
+    <div class="section-header">
+      <h2>Statistiques des chevaux</h2>
+      <p>Classement et performances — Saison 2026</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Classement général — Saison 2026</div>
+      <table class="table">
+        <thead><tr><th>#</th><th>Cheval</th><th>Âge</th><th>Entraîneur</th><th>Courses</th><th>Victoires</th><th>Podiums</th><th>% victoire</th><th>Gains (€)</th><th>Forme</th></tr></thead>
+        <tbody>
+          <tr><td><span class="rank rank-1">1</span></td><td style="font-weight:600">Étoile Dorée</td><td>5 ans</td><td>A. Fabre</td><td>22</td><td>8</td><td>14</td><td><span style="color:var(--green);font-weight:700">36%</span></td><td>420 000</td><td><span class="form-pill fw">G</span><span class="form-pill fw">G</span><span class="form-pill fp">P</span><span class="form-pill fw">G</span><span class="form-pill fw">G</span></td></tr>
+          <tr><td><span class="rank rank-2">2</span></td><td style="font-weight:600">Flash Royal</td><td>6 ans</td><td>J. Pease</td><td>19</td><td>6</td><td>12</td><td><span style="color:var(--green);font-weight:700">32%</span></td><td>340 000</td><td><span class="form-pill fw">G</span><span class="form-pill fl">N</span><span class="form-pill fw">G</span><span class="form-pill fw">G</span><span class="form-pill fp">P</span></td></tr>
+          <tr><td><span class="rank rank-3">3</span></td><td style="font-weight:600">Belle de Nuit</td><td>4 ans</td><td>C. Head</td><td>17</td><td>5</td><td>10</td><td><span style="color:var(--green);font-weight:700">29%</span></td><td>280 000</td><td><span class="form-pill fp">P</span><span class="form-pill fw">G</span><span class="form-pill fw">G</span><span class="form-pill fw">G</span><span class="form-pill fl">N</span></td></tr>
+          <tr><td><span class="rank rank-n">4</span></td><td style="font-weight:600">Mistral Noir</td><td>7 ans</td><td>H. de Nicolay</td><td>25</td><td>4</td><td>9</td><td><span style="color:var(--blue);font-weight:700">16%</span></td><td>190 000</td><td><span class="form-pill fw">G</span><span class="form-pill fw">G</span><span class="form-pill fl">N</span><span class="form-pill fp">P</span><span class="form-pill fw">G</span></td></tr>
+          <tr><td><span class="rank rank-n">5</span></td><td style="font-weight:600">Roi Soleil</td><td>5 ans</td><td>P. Bary</td><td>14</td><td>3</td><td>7</td><td><span style="color:var(--blue);font-weight:700">21%</span></td><td>160 000</td><td><span class="form-pill fl">N</span><span class="form-pill fw">G</span><span class="form-pill fp">P</span><span class="form-pill fw">G</span><span class="form-pill fw">G</span></td></tr>
+          <tr><td><span class="rank rank-n">6</span></td><td style="font-weight:600">Tornado Express</td><td>3 ans</td><td>E. Libaud</td><td>10</td><td>3</td><td>6</td><td><span style="color:var(--blue);font-weight:700">30%</span></td><td>140 000</td><td><span class="form-pill fw">G</span><span class="form-pill fw">G</span><span class="form-pill fw">G</span><span class="form-pill fl">N</span><span class="form-pill fl">N</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════ JOCKEYS ═══════════════ -->
+  <div id="jockeys" class="section">
+    <div class="section-header">
+      <h2>Classement des jockeys</h2>
+      <p>Performances et statistiques — Saison 2026</p>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Classement officiel — Saison 2026</div>
+      <table class="table">
+        <thead><tr><th>#</th><th>Jockey</th><th>Nationalité</th><th>Courses</th><th>Victoires</th><th>Podiums</th><th>% victoire</th><th>Gains (€)</th></tr></thead>
+        <tbody>
+          <tr><td><span class="rank rank-1">1</span></td><td style="font-weight:600">C. Soumillon</td><td>🇧🇪 Belge</td><td>418</td><td>142</td><td>256</td><td><span style="color:var(--green);font-weight:700">34%</span></td><td>2 840 000</td></tr>
+          <tr><td><span class="rank rank-2">2</span></td><td style="font-weight:600">O. Peslier</td><td>🇫🇷 Français</td><td>405</td><td>118</td><td>234</td><td><span style="color:var(--green);font-weight:700">29%</span></td><td>2 340 000</td></tr>
+          <tr><td><span class="rank rank-3">3</span></td><td style="font-weight:600">M. Guyon</td><td>🇫🇷 Français</td><td>387</td><td>97</td><td>198</td><td><span style="color:var(--blue);font-weight:700">25%</span></td><td>1 920 000</td></tr>
+          <tr><td><span class="rank rank-n">4</span></td><td style="font-weight:600">T. Piccone</td><td>🇮🇹 Italien</td><td>401</td><td>84</td><td>187</td><td><span style="color:var(--blue);font-weight:700">21%</span></td><td>1 680 000</td></tr>
+          <tr><td><span class="rank rank-n">5</span></td><td style="font-weight:600">S. Pasquier</td><td>🇫🇷 Français</td><td>378</td><td>76</td><td>165</td><td><span style="color:var(--blue);font-weight:700">20%</span></td><td>1 520 000</td></tr>
+          <tr><td><span class="rank rank-n">6</span></td><td style="font-weight:600">A. Lemaitre</td><td>🇫🇷 Français</td><td>362</td><td>68</td><td>152</td><td><span style="color:var(--blue);font-weight:700">19%</span></td><td>1 360 000</td></tr>
+          <tr><td><span class="rank rank-n">7</span></td><td style="font-weight:600">I. Mendizabal</td><td>🇪🇸 Espagnol</td><td>345</td><td>58</td><td>134</td><td><span style="color:var(--text2);font-weight:700">17%</span></td><td>1 160 000</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════ HIPPODROMES ═══════════════ -->
+  <div id="hippodromes" class="section">
+    <div class="section-header">
+      <h2>Hippodromes de France</h2>
+      <p>Les grands hippodromes français et leurs statistiques</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem">
+      <div class="hippo-card">
+        <div class="hippo-name">🏟️ Longchamp</div>
+        <div class="hippo-loc">📍 Paris, Île-de-France</div>
+        <div class="hippo-stats">
+          <div class="hippo-stat"><div class="hippo-stat-val">142</div><div class="hippo-stat-lbl">Courses/an</div></div>
+          <div class="hippo-stat"><div class="hippo-stat-val">Plat</div><div class="hippo-stat-lbl">Spécialité</div></div>
+          <div class="hippo-stat"><div class="hippo-stat-val">2000m</div><div class="hippo-stat-lbl">Distance max</div></div>
+        </div>
+      </div>
+      <div class="hippo-card">
+        <div class="hippo-name">🏟️ Vincennes</div>
+        <div class="hippo-loc">📍 Vincennes, Val-de-Marne</div>
+        <div class="hippo-stats">
+          <div class="hippo-stat"><div class="hippo-stat-val">165</div><div class="hippo-stat-lbl">Courses/an</div></div>
+          <div class="hippo-stat"><div class="hippo-stat-val">Trot</div><div class="hippo-stat-lbl">Spécialité</div></div>
+          <div class="hippo-stat"><div class="hippo-stat-val">2700m</div><div class="hippo-stat-lbl">Distance max</div></div>
+        </div>
+      </div>
+      <div class="hippo-card">
+        <div class="hippo-name">🏟️ Auteuil</div>
+        <div class="hippo-loc">📍 Paris, Île-de-France</div>
+        <div class="hippo-stats">
+          <div class="hippo-stat"><div class="hippo-stat-val">98</div><div class="hippo-stat-lbl">Courses/an</div></div>
+          <div class="hippo-stat"><div class="hippo-stat-val">Obstacles</div><div class="hippo-stat-lbl">Spécialité</div></div>
+          <div class="hippo-stat"><div class="hippo-stat-val">5000m</div><div class="hippo-stat-lbl">Distance max</div></div>
+        </div>
+      </div>
+      <div class="hippo-card">
+        <div class="hippo-name">🏟️ Chantilly</div>
+        <div class="hippo-loc">📍 Chantilly, Oise</div>
+        <div class="hippo-stats">
+          <div class="hippo-stat"><div class="hippo-stat-val">88</div><div class="hippo-stat-lbl">Courses/an</div></div>
+          <div class="hippo-stat"><div class="hippo-stat-val">Plat</div><div class="hippo-stat-lbl">Spécialité</div></div>
+          <div class="hippo-stat"><div class="hippo-stat-val">2400m</div><div class="hippo-stat-lbl">Distance max</div></div>
+        </div>
+      </div>
+      <div class="hippo-card">
+        <div class="hippo-name">🏟️ Deauville</div>
+        <div class="hippo-loc">📍 Deauville, Normandie</div>
+        <div class="hippo-stats">
+          <div class="hippo-stat"><div class="hippo-stat-val">76</div><div class="hippo-stat-lbl">Courses/an</div></div>
+          <div class="hippo-stat"><div class="hippo-stat-val">Plat</div><div class="hippo-stat-lbl">Spécialité</div></div>
+          <div class="hippo-stat"><div class="hippo-stat-val">2100m</div><div class="hippo-stat-lbl">Distance max</div></div>
+        </div>
+      </div>
+      <div class="hippo-card">
+        <div class="hippo-name">🏟️ Lyon Parilly</div>
+        <div class="hippo-loc">📍 Lyon, Auvergne-Rhône-Alpes</div>
+        <div class="hippo-stats">
+          <div class="hippo-stat"><div class="hippo-stat-val">64</div><div class="hippo-stat-lbl">Courses/an</div></div>
+          <div class="hippo-stat"><div class="hippo-stat-val">Plat/Trot</div><div class="hippo-stat-lbl">Spécialité</div></div>
+          <div class="hippo-stat"><div class="hippo-stat-val">1800m</div><div class="hippo-stat-lbl">Distance max</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ PRONOSTICS ═══════════════ -->
+  <div id="pronostics" class="section">
+    <div class="section-header">
+      <h2>Pronostics IA</h2>
+      <p>Analyse intelligente des courses du jour</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card stat-green"><div class="stat-label">Précision globale</div><div class="stat-value">74%</div><div class="stat-sub">30 derniers jours</div></div>
+      <div class="stat-card"><div class="stat-label">Favoris confirmés</div><div class="stat-value">68%</div><div class="stat-sub">Taux de réussite</div></div>
+      <div class="stat-card stat-blue"><div class="stat-label">Outsiders trouvés</div><div class="stat-value">31</div><div class="stat-sub">Ce mois</div></div>
+      <div class="stat-card stat-green"><div class="stat-label">ROI moyen</div><div class="stat-value">+18%</div><div class="stat-sub">Sur nos pronostics</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot"></span>Pronostics du jour — 29 mars 2026</div>
+      <div class="prono-card">
+        <div class="prono-info">
+          <div class="prono-name">Étoile Dorée</div>
+          <div class="prono-detail">13h45 · Longchamp · Prix de la Seine · 1800m Plat · Cote : 2.8</div>
+          <div class="score-bar" style="max-width:200px;margin-top:8px"><div class="score-bar-fill" style="width:92%"></div></div>
+        </div>
+        <div class="prono-score"><div class="prono-score-val">92</div><div class="prono-score-lbl">Score IA / 100</div></div>
+        <span class="tag tag-green">⭐ Favori</span>
+      </div>
+      <div class="prono-card">
+        <div class="prono-info">
+          <div class="prono-name">Flash Royal</div>
+          <div class="prono-detail">14h30 · Vincennes · Grand Prix PMU · 2400m Trot · Cote : 3.5</div>
+          <div class="score-bar" style="max-width:200px;margin-top:8px"><div class="score-bar-fill" style="width:85%"></div></div>
+        </div>
+        <div class="prono-score"><div class="prono-score-val">85</div><div class="prono-score-lbl">Score IA / 100</div></div>
+        <span class="tag tag-green">⭐ Favori</span>
+      </div>
+      <div class="prono-card">
+        <div class="prono-info">
+          <div class="prono-name">Tempête Sauvage</div>
+          <div class="prono-detail">15h15 · Auteuil · Prix d'Automne · 3200m Obstacles · Cote : 7.5</div>
+          <div class="score-bar" style="max-width:200px;margin-top:8px"><div class="score-bar-fill" style="width:71%;background:var(--amber)"></div></div>
+        </div>
+        <div class="prono-score"><div class="prono-score-val" style="color:var(--amber)">71</div><div class="prono-score-lbl">Score IA / 100</div></div>
+        <span class="tag tag-amber">💡 Outsider</span>
+      </div>
+      <div class="prono-card">
+        <div class="prono-info">
+          <div class="prono-name">Démon Rouge</div>
+          <div class="prono-detail">16h00 · Chantilly · Prix des Lilas · 1600m Plat · Cote : 12.0</div>
+          <div class="score-bar" style="max-width:200px;margin-top:8px"><div class="score-bar-fill" style="width:58%;background:var(--red)"></div></div>
+        </div>
+        <div class="prono-score"><div class="prono-score-val" style="color:var(--red)">58</div><div class="prono-score-lbl">Score IA / 100</div></div>
+        <span class="tag tag-red">🎲 Surprise</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ COMMENTAIRES ═══════════════ -->
+  <div id="commentaires" class="section">
+    <div class="section-header">
+      <h2>Commentaires des experts</h2>
+      <p>Analyses et opinions des spécialistes hippiques</p>
+    </div>
+    <div class="comment-card">
+      <div class="comment-header">
+        <div class="avatar">JM</div>
+        <div>
+          <div class="comment-author">Jean-Michel Dupont</div>
+          <div class="comment-date">Expert PMU · 29 mars 2026 · <span class="stars">★★★★★</span></div>
+        </div>
+      </div>
+      <div class="comment-text">Étoile Dorée est en grande forme ce mois-ci avec 4 victoires consécutives. Sa préparation pour le Prix de la Seine a été optimale selon son entraîneur André Fabre. La cote de 2.8 est très attractive pour un cheval de ce calibre. Je recommande vivement ce cheval pour la course de 13h45 à Longchamp.</div>
+    </div>
+    <div class="comment-card">
+      <div class="comment-header">
+        <div class="avatar">SB</div>
+        <div>
+          <div class="comment-author">Sophie Bernard</div>
+          <div class="comment-date">Analyste hippique · 29 mars 2026 · <span class="stars">★★★★☆</span></div>
+        </div>
+      </div>
+      <div class="comment-text">Flash Royal reste le roi du trot à Vincennes. Sa maîtrise de la piste et son expérience de 6 ans en font un cheval redoutable. Attention cependant à sa défaite surprise du 15 mars — son jockey a changé depuis, ce qui pourrait faire la différence aujourd'hui lors du Grand Prix PMU.</div>
+    </div>
+    <div class="comment-card">
+      <div class="comment-header">
+        <div class="avatar">PL</div>
+        <div>
+          <div class="comment-author">Pierre Laurent</div>
+          <div class="comment-date">Chroniqueur turf · 28 mars 2026 · <span class="stars">★★★★★</span></div>
+        </div>
+      </div>
+      <div class="comment-text">Pour les obstacles à Auteuil, Tempête Sauvage mérite toute notre attention. Outsider à 7.5, ce cheval a montré des capacités impressionnantes lors de ses derniers entraînements. Mon pari surprise de la semaine — le risque est calculé mais le potentiel de gain est excellent pour les joueurs avertis.</div>
+    </div>
+    <div class="comment-card">
+      <div class="comment-header">
+        <div class="avatar">MR</div>
+        <div>
+          <div class="comment-author">Marc Renard</div>
+          <div class="comment-date">Consultant PMU · 27 mars 2026 · <span class="stars">★★★☆☆</span></div>
+        </div>
+      </div>
+      <div class="comment-text">Le week-end s'annonce chargé avec 14 courses au programme. Belle de Nuit reste ma sélection principale pour Chantilly à 16h00. Trois victoires consécutives sur cette distance, et une cote encore raisonnable à 2.2. C'est le cheval le plus régulier de ce mois de mars.</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ ASSISTANT IA ═══════════════ -->
+  <div id="assistant" class="section">
+    <div class="section-header">
+      <h2>Assistant IA TurfPro</h2>
+      <p>Posez vos questions sur les courses, chevaux, jockeys et pronostics</p>
+    </div>
+    <div class="ai-chat">
+      <div class="ai-header">
+        <div class="ai-avatar">🤖</div>
+        <div>
+          <div class="ai-name">Assistant TurfPro</div>
+          <div class="ai-status">● En ligne — Spécialiste courses hippiques françaises</div>
+        </div>
+      </div>
+      <div class="ai-messages" id="chatMessages">
+        <div class="msg msg-bot">Bonjour ! Je suis votre assistant spécialisé en courses hippiques françaises. Je peux vous renseigner sur les chevaux, jockeys, résultats PMU et pronostics du jour. Comment puis-je vous aider ? 🐎</div>
+      </div>
+      <div class="ai-footer">
+        <div class="quick-btns">
+          <button class="quick-btn" onclick="sendQuick('Quel est le meilleur cheval du moment ?')">🐎 Meilleur cheval ?</button>
+          <button class="quick-btn" onclick="sendQuick('Donne-moi un pronostic pour Longchamp aujourd\'hui')">🎯 Pronostic Longchamp</button>
+          <button class="quick-btn" onclick="sendQuick('Qui est le meilleur jockey de la saison ?')">👤 Meilleur jockey ?</button>
+          <button class="quick-btn" onclick="sendQuick('Analyse la forme de Flash Royal')">📊 Forme Flash Royal</button>
+          <button class="quick-btn" onclick="sendQuick('Quelles courses ont lieu aujourd\'hui ?')">📅 Courses du jour</button>
+          <button class="quick-btn" onclick="sendQuick('Quel outsider me recommandes-tu ?')">💡 Outsider du jour</button>
+        </div>
+        <div class="ai-input-row">
+          <input class="ai-input" id="chatInput" type="text" placeholder="Posez votre question sur les courses hippiques..." onkeydown="if(event.key==='Enter')sendMessage()" />
+          <button class="ai-send" onclick="sendMessage()">Envoyer ↗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>© 2026 TurfPro — Données hippiques françaises | Site créé avec passion pour les amateurs de courses</p>
+  <p style="margin-top:6px">⚠️ Les pronostics sont donnés à titre indicatif. Jouez responsablement.</p>
+</footer>
+
+<script>
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+const kb = {
+  cheval: "D'après nos données 2026, Étoile Dorée est le cheval le plus performant avec 8 victoires en 22 courses (36% de réussite). Forme récente excellente : 4 victoires consécutives. Score IA aujourd'hui : 92/100 pour le Prix de la Seine à Longchamp (13h45). Cote : 2.8.",
+  longchamp: "Pronostic Longchamp aujourd'hui (13h45) — Prix de la Seine : Notre IA recommande Étoile Dorée (score 92/100, cote 2.8). Entraîneur : André Fabre. Forme : GGPGG. Deuxième choix : Belle de Nuit à 16h00 (score 88/100, cote 2.2).",
+  jockey: "Meilleur jockey saison 2026 : Christophe Soumillon — 142 victoires en 418 courses (34% de réussite), 2 840 000€ de gains. Il devance Olivier Peslier (29%) et Maxime Guyon (25%). Soumillon est en grande forme ce mois-ci.",
+  flash: "Analyse Flash Royal : 6 ans, spécialiste du trot. Bilan 2026 : 6 victoires en 19 courses (32%). Forme récente : GNGGP. Entraîneur : J. Pease. Ce soir à Vincennes (14h30) : cote 3.5, score IA 85/100. Attention à sa dernière défaite du 15 mars.",
+  courses: "Courses du 29 mars 2026 : 13h45 Longchamp (Plat), 14h30 Vincennes (Trot), 15h15 Auteuil (Obstacles), 16h00 Chantilly (Plat), 16h45 Deauville (Plat). 14 courses au total sur 7 hippodromes. Voir l'onglet Résultats pour les arrivées du matin.",
+  outsider: "Outsider du jour recommandé : Tempête Sauvage à Auteuil (15h15) — cote 7.5, score IA 71/100. Ce cheval montre une excellente forme à l'entraînement. Potentiel de gain intéressant pour les joueurs qui aiment le risque calculé. Avis expert : Pierre Laurent le recommande.",
+  default: "Bonne question ! Je suis spécialisé dans les courses hippiques françaises (PMU). Je peux vous renseigner sur : les statistiques des chevaux et jockeys, les pronostics du jour, les résultats des courses, et les analyses d'experts. Que souhaitez-vous savoir précisément ?"
+};
+
+function getReply(msg) {
+  const m = msg.toLowerCase();
+  if (m.includes('cheval') || m.includes('meilleur')) return kb.cheval;
+  if (m.includes('longchamp') || m.includes('pronostic')) return kb.longchamp;
+  if (m.includes('jockey')) return kb.jockey;
+  if (m.includes('flash') || m.includes('royal')) return kb.flash;
+  if (m.includes('cours') || m.includes('aujourd')) return kb.courses;
+  if (m.includes('outsider') || m.includes('surprise')) return kb.outsider;
+  return kb.default;
+}
+
+function addMsg(text, type) {
+  const div = document.createElement('div');
+  div.className = 'msg msg-' + type;
+  div.textContent = text;
+  const msgs = document.getElementById('chatMessages');
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'msg-typing';
+  div.id = 'typing';
+  div.innerHTML = '<div class="dot-a"></div><div class="dot-a"></div><div class="dot-a"></div>';
+  const msgs = document.getElementById('chatMessages');
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  addMsg(msg, 'user');
+  input.value = '';
+  showTyping();
+  setTimeout(() => {
+    const t = document.getElementById('typing');
+    if (t) t.remove();
+    addMsg(getReply(msg), 'bot');
+  }, 1000 + Math.random() * 800);
+}
+
+function sendQuick(msg) {
+  document.getElementById('chatInput').value = msg;
+  sendMessage();
+}
+</script>
+</body>
+</html>
